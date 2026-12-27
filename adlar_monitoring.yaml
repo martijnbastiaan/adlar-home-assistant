@@ -1,0 +1,567 @@
+# Adlar Aurora III: monitoring only. Nothing in this file writes to the heat pump.
+#
+# Install: save as /config/packages/adlar_monitoring.yaml, make sure
+# configuration.yaml contains the lines below, and restart Home Assistant.
+#   homeassistant:
+#     packages: !include_dir_named packages
+#
+# The Waveshare must be in Transparent Mode (type: rtuovertcp).
+# Slave 251 keeps these answers apart from those of the JAN module, which uses
+# slave 1 on the same line. Do not change it to 1: the two then get mixed up.
+#
+# The entity IDs are made from the English names below (sensor.adlar_water_flow
+# and so on); the dashboard and the templates use those IDs. This block only sets
+# the names that are displayed, in Dutch. Remove it to see the English names.
+homeassistant:
+  customize:
+    sensor.adlar_error_registers:
+      friendly_name: Adlar storingsregisters
+    sensor.adlar_compressor_frequency:
+      friendly_name: Adlar compressorfrequentie
+    sensor.adlar_electrical_power:
+      friendly_name: Adlar elektrisch vermogen
+    sensor.adlar_thermal_power:
+      friendly_name: Adlar warmtevermogen
+    sensor.adlar_water_inlet_temperature:
+      friendly_name: Adlar retourtemperatuur
+    sensor.adlar_water_outlet_temperature:
+      friendly_name: Adlar aanvoertemperatuur
+    sensor.adlar_water_flow:
+      friendly_name: Adlar waterdebiet
+    sensor.adlar_operating_mode_register:
+      friendly_name: Adlar bedrijfsmodusregister
+    sensor.adlar_status_register:
+      friendly_name: Adlar statusregister
+    sensor.adlar_hot_water_tank_temperature:
+      friendly_name: Adlar boilertemperatuur
+    sensor.adlar_heating_target_temperature:
+      friendly_name: Adlar gewenste aanvoertemperatuur
+    sensor.adlar_outdoor_temperature:
+      friendly_name: Adlar buitentemperatuur
+    sensor.adlar_room_temperature:
+      friendly_name: Adlar kamertemperatuur
+    sensor.adlar_evaporator_coil_temperature:
+      friendly_name: Adlar verdampertemperatuur
+    sensor.adlar_discharge_temperature:
+      friendly_name: Adlar persgastemperatuur
+    sensor.adlar_water_pressure:
+      friendly_name: Adlar waterdruk
+    sensor.adlar_water_pump_speed:
+      friendly_name: Adlar pompsnelheid
+    sensor.adlar_fan_speed:
+      friendly_name: Adlar ventilatorsnelheid
+    sensor.adlar_four_way_valve:
+      friendly_name: Adlar vierwegklep
+    sensor.adlar_electricity_total:
+      friendly_name: Adlar stroomverbruik totaal
+    sensor.adlar_electricity_heating:
+      friendly_name: Adlar stroomverbruik verwarming
+    sensor.adlar_electricity_hot_water:
+      friendly_name: Adlar stroomverbruik warm water
+    sensor.adlar_heat_heating:
+      friendly_name: Adlar warmte verwarming
+    sensor.adlar_heat_hot_water:
+      friendly_name: Adlar warmte warm water
+    sensor.adlar_zones_on:
+      friendly_name: Adlar actieve zones
+    sensor.adlar_hot_water_on:
+      friendly_name: Adlar warm water aan
+    sensor.adlar_hot_water_setpoint:
+      friendly_name: Adlar ingestelde warmwatertemperatuur
+    sensor.adlar_extra_functions_register:
+      friendly_name: Adlar extra-functiesregister
+    sensor.adlar_heating_curve_mode:
+      friendly_name: Adlar stooklijnmodus
+    sensor.adlar_curve_outdoor_low:
+      friendly_name: Adlar stooklijn buitentemperatuur laag
+    sensor.adlar_curve_outdoor_high:
+      friendly_name: Adlar stooklijn buitentemperatuur hoog
+    sensor.adlar_curve_water_at_low:
+      friendly_name: Adlar stooklijn water bij lage buitentemperatuur
+    sensor.adlar_curve_water_at_high:
+      friendly_name: Adlar stooklijn water bij hoge buitentemperatuur
+    sensor.adlar_cop:
+      friendly_name: Adlar COP
+    sensor.adlar_activity:
+      friendly_name: Adlar activiteit
+    sensor.adlar_average_cop_heating:
+      friendly_name: Adlar gemiddelde COP verwarming
+    sensor.adlar_average_cop_hot_water:
+      friendly_name: Adlar gemiddelde COP warm water
+    sensor.adlar_error_codes:
+      friendly_name: Adlar storingscodes
+    binary_sensor.adlar_error:
+      friendly_name: Adlar storing
+
+modbus:
+  - name: adlar
+    type: rtuovertcp
+    host: 192.168.1.95  # your gateway's address
+    port: 8899
+    timeout: 2
+    delay: 2
+    message_wait_milliseconds: 300  # leaves room on the line for the JAN module
+    sensors:
+      # Error registers E01-E96 and P01-P96 in one read; all zeros means no errors
+      - name: "Adlar error registers"
+        unique_id: adlar_error_registers
+        slave: 251
+        address: 90
+        input_type: input
+        data_type: custom
+        count: 12
+        structure: ">12H"
+        precision: 0
+        scan_interval: 60
+
+      - name: "Adlar compressor frequency"
+        unique_id: adlar_compressor_frequency
+        slave: 251
+        address: 79
+        input_type: input
+        data_type: uint16
+        precision: 0
+        unit_of_measurement: "Hz"
+        device_class: frequency
+        state_class: measurement
+        scan_interval: 30
+
+      - name: "Adlar electrical power"
+        unique_id: adlar_electrical_power
+        slave: 251
+        address: 1230
+        input_type: input
+        data_type: uint32
+        precision: 0
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        scan_interval: 30
+
+      - name: "Adlar thermal power"
+        unique_id: adlar_thermal_power
+        slave: 251
+        address: 1234
+        input_type: input
+        data_type: uint32
+        precision: 0
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        scan_interval: 30
+
+      - name: "Adlar water inlet temperature"
+        unique_id: adlar_water_inlet_temperature
+        slave: 251
+        address: 42
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 30
+
+      - name: "Adlar water outlet temperature"
+        unique_id: adlar_water_outlet_temperature
+        slave: 251
+        address: 43
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 30
+
+      - name: "Adlar water flow"
+        unique_id: adlar_water_flow
+        slave: 251
+        address: 64
+        input_type: input
+        data_type: uint16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "m³/h"
+        device_class: volume_flow_rate
+        state_class: measurement
+        scan_interval: 30
+
+      - name: "Adlar operating mode register"
+        unique_id: adlar_operating_mode_register
+        slave: 251
+        address: 103
+        input_type: input
+        data_type: uint16
+        precision: 0
+        scan_interval: 30
+
+      - name: "Adlar status register"
+        unique_id: adlar_status_register
+        slave: 251
+        address: 38
+        input_type: input
+        data_type: uint16
+        precision: 0
+        scan_interval: 30
+
+      - name: "Adlar hot water tank temperature"
+        unique_id: adlar_hot_water_tank_temperature
+        slave: 251
+        address: 46
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 60
+
+      - name: "Adlar heating target temperature"
+        unique_id: adlar_heating_target_temperature
+        slave: 251
+        address: 67
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 60
+
+      - name: "Adlar outdoor temperature"
+        unique_id: adlar_outdoor_temperature
+        slave: 251
+        address: 50
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 60
+
+      - name: "Adlar room temperature"
+        unique_id: adlar_room_temperature
+        slave: 251
+        address: 40
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 60
+
+      - name: "Adlar evaporator coil temperature"
+        unique_id: adlar_evaporator_coil_temperature
+        slave: 251
+        address: 49
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 60
+
+      - name: "Adlar discharge temperature"
+        unique_id: adlar_discharge_temperature
+        slave: 251
+        address: 52
+        input_type: input
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 60
+
+      - name: "Adlar water pressure"
+        unique_id: adlar_water_pressure
+        slave: 251
+        address: 61
+        input_type: input
+        data_type: uint16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "bar"
+        device_class: pressure
+        state_class: measurement
+        scan_interval: 60
+
+      - name: "Adlar water pump speed"
+        unique_id: adlar_water_pump_speed
+        slave: 251
+        address: 62
+        input_type: input
+        data_type: uint16
+        precision: 0
+        unit_of_measurement: "%"
+        state_class: measurement
+        scan_interval: 60
+
+      - name: "Adlar fan speed"
+        unique_id: adlar_fan_speed
+        slave: 251
+        address: 72
+        input_type: input
+        data_type: uint16
+        precision: 0
+        unit_of_measurement: "rpm"
+        state_class: measurement
+        scan_interval: 60
+
+      - name: "Adlar four way valve"
+        unique_id: adlar_four_way_valve
+        slave: 251
+        address: 81
+        input_type: input
+        data_type: uint16
+        precision: 0
+        scan_interval: 60
+
+      - name: "Adlar electricity total"
+        unique_id: adlar_electricity_total
+        slave: 251
+        address: 1202
+        input_type: input
+        data_type: uint32
+        scale: 0.01
+        precision: 2
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 120
+
+      - name: "Adlar electricity heating"
+        unique_id: adlar_electricity_heating
+        slave: 251
+        address: 1206
+        input_type: input
+        data_type: uint32
+        scale: 0.01
+        precision: 2
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 120
+
+      - name: "Adlar electricity hot water"
+        unique_id: adlar_electricity_hot_water
+        slave: 251
+        address: 1208
+        input_type: input
+        data_type: uint32
+        scale: 0.01
+        precision: 2
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 120
+
+      - name: "Adlar heat heating"
+        unique_id: adlar_heat_heating
+        slave: 251
+        address: 1212
+        input_type: input
+        data_type: uint32
+        scale: 0.01
+        precision: 2
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 120
+
+      - name: "Adlar heat hot water"
+        unique_id: adlar_heat_hot_water
+        slave: 251
+        address: 1214
+        input_type: input
+        data_type: uint32
+        scale: 0.01
+        precision: 2
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 120
+
+      - name: "Adlar zones on"
+        unique_id: adlar_zones_on
+        slave: 251
+        address: 2101
+        input_type: holding
+        data_type: uint16
+        precision: 0
+        scan_interval: 120
+
+      - name: "Adlar hot water on"
+        unique_id: adlar_hot_water_on
+        slave: 251
+        address: 2102
+        input_type: holding
+        data_type: uint16
+        precision: 0
+        scan_interval: 300
+
+      - name: "Adlar hot water setpoint"
+        unique_id: adlar_hot_water_setpoint
+        slave: 251
+        address: 2105
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        scan_interval: 300
+
+      - name: "Adlar extra functions register"
+        unique_id: adlar_extra_functions_register
+        slave: 251
+        address: 2103
+        input_type: holding
+        data_type: uint16
+        precision: 0
+        scan_interval: 300
+
+      - name: "Adlar heating curve mode"
+        unique_id: adlar_heating_curve_mode
+        slave: 251
+        address: 6123
+        input_type: holding
+        data_type: uint16
+        precision: 0
+        scan_interval: 600
+
+      - name: "Adlar curve outdoor low"
+        unique_id: adlar_curve_outdoor_low
+        slave: 251
+        address: 6201
+        input_type: holding
+        data_type: int16
+        precision: 0
+        unit_of_measurement: "°C"
+        device_class: temperature
+        scan_interval: 600
+
+      - name: "Adlar curve outdoor high"
+        unique_id: adlar_curve_outdoor_high
+        slave: 251
+        address: 6202
+        input_type: holding
+        data_type: int16
+        precision: 0
+        unit_of_measurement: "°C"
+        device_class: temperature
+        scan_interval: 600
+
+      - name: "Adlar curve water at low"
+        unique_id: adlar_curve_water_at_low
+        slave: 251
+        address: 6203
+        input_type: holding
+        data_type: int16
+        precision: 0
+        unit_of_measurement: "°C"
+        device_class: temperature
+        scan_interval: 600
+
+      - name: "Adlar curve water at high"
+        unique_id: adlar_curve_water_at_high
+        slave: 251
+        address: 6204
+        input_type: holding
+        data_type: int16
+        precision: 0
+        unit_of_measurement: "°C"
+        device_class: temperature
+        scan_interval: 600
+
+# pymodbus logs an error whenever it skips an answer meant for the JAN module.
+# That is expected here. Home Assistant's own Modbus errors are still logged.
+logger:
+  logs:
+    pymodbus: critical
+
+template:
+  - sensor:
+      # Calculated, because the heat pump's own COP register (input 1238) read
+      # about 14% higher than heat divided by electricity on this unit.
+      - name: "Adlar COP"
+        unique_id: adlar_cop
+        state_class: measurement
+        availability: "{{ states('sensor.adlar_electrical_power') | float(0) > 100 and has_value('sensor.adlar_thermal_power') }}"
+        state: "{{ (states('sensor.adlar_thermal_power') | float / states('sensor.adlar_electrical_power') | float) | round(2) }}"
+
+      - name: "Adlar activity"
+        unique_id: adlar_activity
+        availability: "{{ has_value('sensor.adlar_compressor_frequency') and has_value('sensor.adlar_operating_mode_register') and has_value('sensor.adlar_status_register') }}"
+        state: >
+          {% set mode = states('sensor.adlar_operating_mode_register') | int(0) %}
+          {% set status = states('sensor.adlar_status_register') | int(0) %}
+          {% if status | bitwise_and(2) %}Ontdooien
+          {% elif status | bitwise_and(4) %}Vorstbeveiliging
+          {% elif states('sensor.adlar_compressor_frequency') | int(0) == 0 %}Stand-by
+          {% elif mode | bitwise_and(0x0F00) %}Warm water
+          {% elif mode | bitwise_and(0x000F) == 1 %}Koelen
+          {% else %}Verwarmen{% endif %}
+
+      - name: "Adlar average COP heating"
+        unique_id: adlar_average_cop_heating
+        state_class: measurement
+        availability: "{{ states('sensor.adlar_electricity_heating') | float(0) > 0 and has_value('sensor.adlar_heat_heating') }}"
+        state: "{{ (states('sensor.adlar_heat_heating') | float / states('sensor.adlar_electricity_heating') | float) | round(2) }}"
+
+      - name: "Adlar average COP hot water"
+        unique_id: adlar_average_cop_hot_water
+        state_class: measurement
+        availability: "{{ states('sensor.adlar_electricity_hot_water') | float(0) > 0 and has_value('sensor.adlar_heat_hot_water') }}"
+        state: "{{ (states('sensor.adlar_heat_hot_water') | float / states('sensor.adlar_electricity_hot_water') | float) | round(2) }}"
+
+      - name: "Adlar error codes"
+        unique_id: adlar_error_codes
+        availability: "{{ has_value('sensor.adlar_error_registers') }}"
+        state: >
+          {% set ns = namespace(codes=[]) %}
+          {% for value in states('sensor.adlar_error_registers').split(',') %}
+            {% set register = loop.index0 %}
+            {% for bit in range(16) if value | int(0) | bitwise_and(2 ** bit) %}
+              {% set ns.codes = ns.codes + ['%s%02d' % ('E' if register < 6 else 'P', (register % 6) * 16 + bit + 1)] %}
+            {% endfor %}
+          {% endfor %}
+          {{ (ns.codes | join(', '))[:250] or 'geen' }}
+
+      # Meter reading minus the heat pump, for the "Overig" part of the energy chart
+      # The factor keeps rounding noise from showing up as "Te hoog gerapporteerd verbruik" (0.1 Wh per 1000 kWh)
+      - name: "Overig stroomverbruik"
+        unique_id: adlar_rest_of_house_energy
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total
+        availability: "{{ has_value('sensor.p1_net_electricity_cumulative') and has_value('sensor.adlar_electricity_total') }}"
+        state: "{{ (states('sensor.p1_net_electricity_cumulative') | float - states('sensor.adlar_electricity_total') | float) * 0.9999999 }}"
+
+      # Everything in the house except the heat pump, for the stacked power chart
+      - name: "Overig elektrisch vermogen"
+        unique_id: adlar_rest_of_house_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: "{{ has_value('sensor.p1_net_electricity_point') and has_value('sensor.adlar_electrical_power') }}"
+        state: "{{ [states('sensor.p1_net_electricity_point') | float - states('sensor.adlar_electrical_power') | float, 0] | max | round(0) }}"
+
+  - binary_sensor:
+      - name: "Adlar error"
+        unique_id: adlar_error
+        device_class: problem
+        availability: "{{ has_value('sensor.adlar_error_codes') }}"
+        state: "{{ states('sensor.adlar_error_codes') != 'geen' }}"

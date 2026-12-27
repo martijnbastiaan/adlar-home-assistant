@@ -1,0 +1,37 @@
+# Adds the "Warmtepomp" dashboard to the sidebar.
+# This file goes in /config/packages/, the dashboard itself (adlar_dashboard.yaml)
+# in /config/dashboards/. Changes to the dashboard need no restart: use the
+# refresh option in its three-dots menu.
+lovelace:
+  dashboards:
+    adlar-heatpump:
+      mode: yaml
+      title: Warmtepomp
+      icon: mdi:heat-pump
+      show_in_sidebar: true
+      filename: dashboards/adlar_dashboard.yaml
+
+# Chart colours for the Energie page only: heat pump yellow, the rest of the
+# house in Home Assistant's standard blue (instead of grey).
+frontend:
+  themes:
+    Energie grafieken:
+      graph-color-1: "#f4bd4a"
+      graph-color-2: "#4269d0"
+      history-unknown-color: "#4269d0"
+
+    # Fixed colour per state in the activity graph; "heating" is the state's old English name
+    Warmtepomp statussen:
+      # Without both modes (they can't be empty), dark mode stops working when this is the default theme
+      modes:
+        light:
+          state-sensor-verwarmen-color: "#f4bd4a"
+        dark:
+          state-sensor-verwarmen-color: "#f4bd4a"
+      state-sensor-verwarmen-color: "#f4bd4a"
+      state-sensor-heating-color: "#f4bd4a"
+      state-sensor-warm_water-color: "#ff725c"
+      state-sensor-koelen-color: "#4269d0"
+      state-sensor-ontdooien-color: "#6cc5b0"
+      state-sensor-vorstbeveiliging-color: "#a463f2"
+      state-sensor-stand_by-color: "#9498a0"

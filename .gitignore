@@ -1,0 +1,7 @@
+__pycache__/
+
+# Recordings, dumps and logs
+/tmp/
+
+# Unrelated local tools
+/scrape/

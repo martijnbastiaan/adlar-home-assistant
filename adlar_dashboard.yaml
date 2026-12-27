@@ -1,0 +1,208 @@
+# Dashboard for the Adlar Aurora III. Uses only built-in cards and only reads.
+title: Warmtepomp
+views:
+  - title: Warmtepomp
+    path: overview
+    theme: Warmtepomp statussen
+    icon: mdi:heat-pump
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Nu
+            icon: mdi:heat-pump
+          - type: tile
+            entity: sensor.adlar_activity
+            name: Activiteit
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.adlar_error_codes
+            name: Storingscodes
+            icon: mdi:alert-circle-outline
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.adlar_thermal_power
+            name: Warmtevermogen
+            icon: mdi:fire
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.adlar_electrical_power
+            name: Stroomverbruik
+            icon: mdi:flash
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.adlar_cop
+            name: COP nu
+            icon: mdi:gauge
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.adlar_average_cop_heating
+            name: Gemiddelde COP
+            icon: mdi:sigma
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.adlar_water_flow
+            name: Waterdebiet
+            icon: mdi:waves-arrow-right
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.adlar_water_pressure
+            name: Waterdruk
+            grid_options: {columns: 6}
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Temperaturen
+            icon: mdi:thermometer
+          - type: tile
+            entity: sensor.adlar_water_outlet_temperature
+            name: Aanvoer
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.adlar_water_inlet_temperature
+            name: Retour
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.adlar_heating_target_temperature
+            name: Gewenst
+            icon: mdi:target
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.adlar_outdoor_temperature
+            name: Buiten
+            icon: mdi:home-thermometer-outline
+            grid_options: {columns: 6}
+          - type: markdown
+            content: |
+              {% set extra = states('sensor.adlar_extra_functions_register') | int(0) -%}
+              **Verwarming:** {{ {'0': 'uit', '1': 'aan (zone 1)', '2': 'aan (zone 2)', '3': 'aan (beide zones)'}.get(states('sensor.adlar_zones_on'), 'onbekend') }}
+
+              **Stille modus:** {{ {0: 'uit', 1: 'niveau 1 (max. 50 Hz)', 2: 'niveau 2 (max. 40 Hz)'}.get(extra // 16 % 4, 'onbekend') }}
+
+              **Stooklijn:** {{ states('sensor.adlar_curve_water_at_low') }} °C water bij {{ states('sensor.adlar_curve_outdoor_low') }} °C buiten, {{ states('sensor.adlar_curve_water_at_high') }} °C bij {{ states('sensor.adlar_curve_outdoor_high') }} °C
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Energie per dag
+            icon: mdi:lightning-bolt
+          - type: statistics-graph
+            chart_type: bar
+            period: day
+            days_to_show: 14
+            stat_types: [change]
+            entities:
+              - entity: sensor.adlar_heat_heating
+                name: Geleverde warmte
+              - entity: sensor.adlar_electricity_heating
+                name: Verbruikte stroom
+            grid_options: {columns: 12}
+          - type: tile
+            entity: sensor.adlar_heat_heating
+            name: Warmte totaal
+            icon: mdi:fire
+            grid_options: {columns: 6}
+          - type: tile
+            entity: sensor.adlar_electricity_heating
+            name: Stroom totaal
+            icon: mdi:flash
+            grid_options: {columns: 6}
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Warmte en stroom
+            icon: mdi:chart-line
+          - type: history-graph
+            hours_to_show: 24
+            entities:
+              - entity: sensor.adlar_thermal_power
+                name: Warmtevermogen
+              - entity: sensor.adlar_electrical_power
+                name: Stroomverbruik
+            grid_options: {columns: 12}
+          - type: history-graph
+            title: COP
+            hours_to_show: 24
+            entities:
+              - entity: sensor.adlar_cop
+                name: COP
+            grid_options: {columns: 12}
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Watertemperaturen
+            icon: mdi:thermometer-water
+          - type: history-graph
+            hours_to_show: 24
+            entities:
+              - entity: sensor.adlar_water_outlet_temperature
+                name: Aanvoer
+              - entity: sensor.adlar_water_inlet_temperature
+                name: Retour
+              - entity: sensor.adlar_heating_target_temperature
+                name: Gewenst
+            grid_options: {columns: 12}
+          - type: history-graph
+            title: Buitentemperatuur
+            hours_to_show: 24
+            entities:
+              - entity: sensor.adlar_outdoor_temperature
+                name: Buiten
+            grid_options: {columns: 12}
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Waterdebiet en pomp
+            icon: mdi:pump
+          - type: history-graph
+            title: Waterdebiet
+            hours_to_show: 24
+            min_y_axis: 0
+            entities:
+              - entity: sensor.adlar_water_flow
+                name: Debiet
+            grid_options: {columns: 12}
+          - type: history-graph
+            title: Pompsnelheid
+            hours_to_show: 24
+            min_y_axis: 0
+            max_y_axis: 100
+            entities:
+              - entity: sensor.adlar_water_pump_speed
+                name: Pompsnelheid
+            grid_options: {columns: 12}
+
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: Compressor en ventilator
+            icon: mdi:engine
+          - type: history-graph
+            title: Activiteit
+            hours_to_show: 24
+            entities:
+              - entity: sensor.adlar_activity
+                name: Activiteit
+            grid_options: {columns: 12}
+          - type: history-graph
+            title: Compressorfrequentie
+            hours_to_show: 24
+            entities:
+              - entity: sensor.adlar_compressor_frequency
+                name: Compressor
+            grid_options: {columns: 12}
+          - type: history-graph
+            title: Ventilatorsnelheid
+            hours_to_show: 24
+            min_y_axis: 0
+            entities:
+              - entity: sensor.adlar_fan_speed
+                name: Ventilator
+            grid_options: {columns: 12}
