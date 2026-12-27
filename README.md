@@ -189,9 +189,19 @@ calculates the COP itself.
 > Don't write to the 6000 range. It holds installer settings such as compressor
 > limits, and most of them are unidentified. Never write to 2104 either.
 
-The unit appears to be made by Axen. Its registers largely match those of the
-Grant Aerona 290, which is where part of this map comes from. Adlar hasn't
-confirmed this.
+### Who makes it
+
+The unit appears to be made by [Axen](https://www.axen-heatpump.com/), a Chinese
+heat pump manufacturer. Neither Adlar nor Axen has confirmed this. The evidence:
+
+- The controller of the Grant Aerona 290 calls its outdoor unit's registers
+  `AXEN_REGISTER_<n>`, according to
+  [this register map](https://github.com/LeeNuss/econext-gateway/blob/main/docs/MODBUS_REGISTER_MAP.md).
+  Those registers largely match the Aurora III's, and part of the map here comes
+  from there.
+- An Aurora III owner
+  [recognised their control panel](https://gathering.tweakers.net/forum/list_message/84056354#84056354)
+  in [Axen's photo of its Model X](https://www.axen-heatpump.com/uploads/image/20240731/model-x-monobloc-air-to-water-heat-pump-8.jpeg).
 
 ## Tools
 
